@@ -1,0 +1,18 @@
+{
+  "schema_version": "0.4",
+  "runtimes": {
+    "qe-7.2-conda-linux-64": {
+      "engine": "qe-pw",
+      "engine_version": "7.2",
+      "runtime_class": "conda_qe72_x86_64",
+      "lock_file": "envs/qe-7.2/lock.json",
+      "lock_sha256": "sha256:013229d79717bdbeabd134050e6b76df2ce1eb1049be272a761ac241ccca3999",
+      "pwx_sha256": "sha256:8ac29812c0f1bab40636b218a74f44128a2fd62078bf124796f41e5bb452ff9a",
+      "micromamba_version": "2.10.0",
+      "micromamba_linux_64_sha256": "sha256:701f39c06f8e6a670a0e186c8479b9e5c0502a2f0cda6cef65d83bdd2875e8bd",
+      "upstream_source": "conda-forge",
+      "upstream_license": "GPL-2.0-only",
+      "status": "locked"
+    }
+  }
+}
