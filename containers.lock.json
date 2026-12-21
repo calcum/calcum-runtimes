@@ -1,0 +1,13 @@
+{
+  "schema_version": "0.4",
+  "runtimes": {
+    "qe-7.2-oci-x86_64": {
+      "engine": "qe-pw",
+      "engine_version": "7.2",
+      "runtime_class": "oci_x86_64",
+      "image_ref": "git.exil.es/calcum/qe-7.2@sha256:PENDING_FIRST_CI_BUILD",
+      "calcum_entry_git_ref": "923453b",
+      "status": "pending_ci_build"
+    }
+  }
+}

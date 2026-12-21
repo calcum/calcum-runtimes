@@ -1,0 +1,68 @@
+# syntax=docker/dockerfile:1.7
+# Reproducible Milestone 1 linux/amd64 OCI image: Quantum ESPRESSO 7.2 (pw.x) + Rust calcum-entry
+# Built on Forgejo CI (git04), never on developer workstations.
+
+ARG DEBIAN_BASE=debian:bookworm-slim
+ARG CALCUM_GIT_URL=https://git.exil.es/calcum/calcum.git
+ARG CALCUM_GIT_REF=923453b
+ARG QE_VERSION=7.2
+
+# --- Stage 1: Build Rust calcum-entry against the exact Debian Bookworm glibc ---
+FROM ${DEBIAN_BASE} AS rust-builder
+ARG CALCUM_GIT_URL
+ARG CALCUM_GIT_REF
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      ca-certificates curl git build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+ENV RUSTUP_HOME=/usr/local/rustup \
+    CARGO_HOME=/usr/local/cargo \
+    PATH=/usr/local/cargo/bin:$PATH
+
+RUN curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain 1.85.0
+
+WORKDIR /src
+RUN git clone --depth 1 "${CALCUM_GIT_URL}" calcum \
+    && cd calcum \
+    && git fetch --depth 1 origin "${CALCUM_GIT_REF}" \
+    && git checkout "${CALCUM_GIT_REF}" \
+    && cargo build --release --locked -p calcum-entry \
+    && strip target/release/calcum-entry
+
+# --- Stage 2: Build Quantum ESPRESSO 7.2 (pw.x only) ---
+FROM ${DEBIAN_BASE} AS qe-builder
+ARG QE_VERSION
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      ca-certificates curl gfortran gcc g++ make cmake \
+      libopenmpi-dev openmpi-bin libopenblas-dev libfftw3-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /qe-src
+RUN curl -fsSL "https://gitlab.com/QEF/q-e/-/archive/qe-${QE_VERSION}/q-e-qe-${QE_VERSION}.tar.gz" -o qe.tar.gz \
+    && tar -xzf qe.tar.gz --strip-components=1 \
+    && rm qe.tar.gz \
+    && ./configure --enable-parallel --with-scalapack=no \
+    && make -j"$(nproc)" pw \
+    && strip bin/pw.x
+
+# --- Stage 3: Minimal read-only runtime image ---
+FROM ${DEBIAN_BASE} AS runtime
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      libopenmpi3 openmpi-bin libopenblas0 libfftw3-double3 libgfortran5 \
+    && rm -rf /var/lib/apt/lists/* \
+    && mkdir -p /in /upf /work /out \
+    && chmod 0755 /in /upf /work /out
+
+COPY --from=qe-builder /qe-src/bin/pw.x /usr/local/bin/pw.x
+COPY --from=rust-builder /src/calcum/target/release/calcum-entry /usr/local/bin/calcum-entry
+
+ENV OMP_NUM_THREADS=1 \
+    OPENBLAS_NUM_THREADS=1 \
+    OMPI_MCA_btl_vader_single_copy_mechanism=none
+
+USER 65534:65534
+WORKDIR /work
+ENTRYPOINT ["/usr/local/bin/calcum-entry"]
