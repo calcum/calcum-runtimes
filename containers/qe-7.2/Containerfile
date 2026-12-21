@@ -1,16 +1,17 @@
 # syntax=docker/dockerfile:1.7
 # Reproducible Milestone 1 linux/amd64 OCI image: Quantum ESPRESSO 7.2 (pw.x) + Rust calcum-entry
-# Built on Forgejo CI (git04), never on developer workstations.
 
 ARG DEBIAN_BASE=debian:bookworm-slim
-ARG CALCUM_GIT_URL=https://git.exil.es/calcum/calcum.git
-ARG CALCUM_GIT_REF=923453b
+ARG CALCUM_GIT_URL=https://github.com/calcum/calcum.git
+ARG CALCUM_GIT_REF=6694598953635fa9d598031199779f00b35fcb35
+ARG RUST_TOOLCHAIN=1.100.0
 ARG QE_VERSION=7.2
 
 # --- Stage 1: Build Rust calcum-entry against the exact Debian Bookworm glibc ---
 FROM ${DEBIAN_BASE} AS rust-builder
 ARG CALCUM_GIT_URL
 ARG CALCUM_GIT_REF
+ARG RUST_TOOLCHAIN
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
       ca-certificates curl git build-essential \
@@ -20,7 +21,7 @@ ENV RUSTUP_HOME=/usr/local/rustup \
     CARGO_HOME=/usr/local/cargo \
     PATH=/usr/local/cargo/bin:$PATH
 
-RUN curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain 1.85.0
+RUN curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain "${RUST_TOOLCHAIN}"
 
 WORKDIR /src
 RUN git clone --depth 1 "${CALCUM_GIT_URL}" calcum \
