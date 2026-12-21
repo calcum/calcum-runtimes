@@ -1,0 +1,35 @@
+name: validate-runtimes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: linux-amd64
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate runtime lockfiles and SHA-256 hashes
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, pathlib
+
+          index = json.loads(pathlib.Path("runtimes.lock.json").read_text())
+          assert index["schema_version"] == "0.4"
+          for name, rt in index["runtimes"].items():
+              lf = pathlib.Path(rt["lock_file"])
+              assert lf.is_file(), f"missing {lf}"
+              raw = lf.read_bytes()
+              got = "sha256:" + hashlib.sha256(raw).hexdigest()
+              assert got == rt["lock_sha256"], f"{name}: lock_sha256 mismatch {got} != {rt['lock_sha256']}"
+              lock = json.loads(raw)
+              assert lock["pwx_sha256"] == rt["pwx_sha256"]
+              assert lock["runtime_class"] == rt["runtime_class"]
+              assert len(lock["packages"]) >= 10
+              for pkg in lock["packages"]:
+                  assert len(pkg["sha256"]) == 64
+                  assert len(pkg["md5"]) == 32
+                  assert pkg["url"].startswith("https://conda.anaconda.org/conda-forge/")
+              print(f"OK {name}: {len(lock['packages'])} packages, lock={got}")
+          PY
