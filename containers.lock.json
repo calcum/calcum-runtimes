@@ -5,9 +5,10 @@
       "engine": "qe-pw",
       "engine_version": "7.2",
       "runtime_class": "oci_x86_64",
-      "image_ref": "git.exil.es/calcum/qe-7.2@sha256:PENDING_FIRST_CI_BUILD",
-      "calcum_entry_git_ref": "923453b",
-      "status": "pending_ci_build"
+      "image_ref": "ghcr.io/calcum/qe-7.2@sha256:6a8c8d1c9a0ab05b89b6e5704846cc27da4b58b80c066fd990e911c7bb01cc00",
+      "calcum_entry_git_ref": "6694598953635fa9d598031199779f00b35fcb35",
+      "ci_run_url": "https://github.com/calcum/calcum-runtimes/actions/runs/50710398429",
+      "status": "locked"
     }
   }
 }
