@@ -36,7 +36,7 @@ FROM ${DEBIAN_BASE} AS qe-builder
 ARG QE_VERSION
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      ca-certificates curl gfortran gcc g++ make cmake \
+      ca-certificates curl wget git python3 pkg-config gfortran gcc g++ make cmake \
       libopenmpi-dev openmpi-bin libopenblas-dev libfftw3-dev \
     && rm -rf /var/lib/apt/lists/*
 
