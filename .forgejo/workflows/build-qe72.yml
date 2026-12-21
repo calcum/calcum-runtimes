@@ -10,7 +10,7 @@ on:
 
 jobs:
   build-qe72:
-    runs-on: ubuntu-latest
+    runs-on: linux-amd64
     steps:
       - uses: actions/checkout@v4
       - name: Build linux/amd64 qe-7.2 image
